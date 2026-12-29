@@ -456,7 +456,18 @@ function openDay(iso){
   setSaveStatus("", false);
   window.scrollTo(0, 0);
 }
+function sortLineList(lines){
+  return lines.slice().sort(function(a,b){
+    var na = parseFloat(a.num), nb = parseFloat(b.num);
+    var ea = isNaN(na), eb = isNaN(nb);
+    if (ea && eb) return 0;
+    if (ea) return 1;
+    if (eb) return -1;
+    return na - nb;
+  });
+}
 function drawLines(lines){
+  lines = sortLineList(lines);
   var box = $("lines"); box.innerHTML = "";
   var count = Math.max(MIN_LINES, lines.length + 3);
   for (var i = 0; i < count; i++){
@@ -472,6 +483,12 @@ function lineRow(line){
   txt.type = "text"; txt.className = "txt"; txt.value = line.text || "";
   txt.setAttribute("aria-label", "שורה");
   num.addEventListener("input", onLineInput);
+  num.addEventListener("change", function(){
+    var data = collectDay();
+    drawLines(data.lines);
+    updateTotal();
+    queueSave();
+  });
   txt.addEventListener("input", onLineInput);
   row.appendChild(num); row.appendChild(txt);
   return row;
