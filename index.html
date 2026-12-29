@@ -237,9 +237,24 @@ function hebrewYearLetters(yearNum){
   if (s.length > 1) s = s.slice(0, -1) + "״" + s.slice(-1);
   return s;
 }
+function hebrewDayLetters(dayNum){
+  var n = parseInt(dayNum, 10);
+  if (n === 15) return "ט״ו";
+  if (n === 16) return "ט״ז";
+  var tens = ["", "י", "כ"];
+  var ones = ["", "א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט"];
+  var s = tens[Math.floor(n / 10)] + ones[n % 10];
+  if (s.length > 1) s = s.slice(0, -1) + "״" + s.slice(-1);
+  else s = s + "׳";
+  return s;
+}
+function hebDayMonth(d){
+  var p = hebParts(d);
+  return hebrewDayLetters(p.day) + " ב" + p.month;
+}
 function hebFullDate(d){
   var p = hebParts(d);
-  return hebDayFmt.format(d) + " " + hebrewYearLetters(p.year);
+  return hebDayMonth(d) + " " + hebrewYearLetters(p.year);
 }
 function hebrewMonthBounds(anyDay){
   var key = hebMonthKey(anyDay);
@@ -372,7 +387,7 @@ function drawDays(bounds){
 
       var heb = document.createElement("span");
       heb.className = "heb";
-      heb.textContent = hebDayFmt.format(day);
+      heb.textContent = hebDayMonth(day);
       btn.appendChild(heb);
 
       var meta = document.createElement("span"); meta.className = "meta";
@@ -527,7 +542,7 @@ function setCopyTarget(iso){
     (iso === isoDate(addDays(parseISO(currentDate), 7)) ? " sel" : "");
   var diff = dayDiff(currentDate, iso);
   $("copyInfo").textContent =
-    "מועתקת רק רשימת השורות עם המספרים ל" + hebDayFmt.format(parseISO(iso)) +
+    "מועתקת רק רשימת השורות עם המספרים ל" + hebDayMonth(parseISO(iso)) +
     ", בלי המתנדבת ובלי ההערות." +
     (diff !== 0 ? " כל מספר יגדל ב־" + diff + "." : "");
 }
