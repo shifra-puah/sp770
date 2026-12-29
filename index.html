@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>יומן התנדבות שפרה ופועה</title>
+<style>
+  :root{
+    --purple:#4a146e; --purple-2:#6d28a8; --lime:#a3cc39; --lime-soft:#eef7d8;
+    --cream:#fff8ec; --card:#ffffff; --ink:#2b123f; --muted:#7a6a8a;
+    --border:#e7dcf2; --danger:#b3261e; --shadow:0 8px 28px rgba(74,20,110,.14);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;
+    background:linear-gradient(180deg,#f6eefc 0,var(--cream) 240px);
+    color:var(--ink); min-height:100vh;
+  }
+  button,input,textarea{font:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:760px;margin:0 auto;padding:16px 14px 48px}
+  header.top{text-align:center;padding:18px 8px 8px}
+  header.top h1{margin:0;font-size:1.65rem;color:var(--purple)}
+  header.top .sub{margin-top:4px;color:var(--muted);font-size:.95rem}
+  .accent{height:5px;border-radius:99px;margin:14px auto 4px;max-width:420px;
+    background:linear-gradient(90deg,var(--purple),var(--lime))}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:18px;
+    box-shadow:var(--shadow);padding:18px}
+  .hidden{display:none!important}
+
+  /* password gate */
+  #gate{max-width:420px;margin:9vh auto 0}
+  #gate h2{margin:0 0 6px;color:var(--purple);text-align:center}
+  #gate p{text-align:center;color:var(--muted);margin:0 0 16px}
+  label.fld{display:block;font-weight:600;color:var(--purple);margin:14px 0 6px}
+  input[type=password],input[type=text],input[type=date],textarea{
+    width:100%;border:1.5px solid var(--border);border-radius:12px;padding:11px 12px;
+    background:#fff;color:var(--ink);outline:none}
+  input:focus,textarea:focus{border-color:var(--purple-2);box-shadow:0 0 0 3px rgba(109,40,168,.15)}
+  textarea{resize:vertical;min-height:64px}
+  .btn{display:inline-block;border:0;border-radius:99px;padding:11px 22px;font-weight:700;
+    background:var(--purple);color:#fff;transition:transform .08s,background .15s}
+  .btn:active{transform:scale(.98)}
+  .btn.lime{background:var(--lime);color:#243b05}
+  .btn.ghost{background:#f1e8fa;color:var(--purple)}
+  .btn.block{width:100%;margin-top:16px;font-size:1.05rem}
+  .err{color:var(--danger);font-weight:600;text-align:center;margin-top:12px;min-height:1.2em}
+
+  /* month view */
+  .monthbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 4px}
+  .monthbar h2{margin:0;color:var(--purple);font-size:1.5rem;text-align:center;flex:1}
+  .navbtn{width:44px;height:44px;border-radius:50%;border:0;background:#efe4fb;color:var(--purple);
+    font-size:1.25rem;font-weight:700;flex:none}
+  .range{text-align:center;color:var(--muted);margin-bottom:10px}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+  #status{color:var(--muted);font-size:.9rem}
+  #status.error{color:var(--danger);font-weight:600}
+  .days{display:flex;flex-direction:column;gap:9px}
+  .day{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:#fff;
+    border:1.5px solid var(--border);border-radius:16px;padding:12px 14px}
+  .day:active{border-color:var(--purple-2)}
+  .day.today{border-color:var(--lime);background:var(--lime-soft)}
+  .day .heb{font-weight:800;color:var(--purple);font-size:1.08rem;white-space:nowrap}
+  .day .meta{flex:1;min-width:0}
+  .day .greg{color:var(--muted);font-size:.88rem}
+  .day .preview{margin-top:2px;font-size:.93rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .day .preview.empty{color:#b7a8c9}
+  .dot{width:11px;height:11px;border-radius:50%;background:#e3d7f2;flex:none}
+  .dot.filled{background:var(--lime)}
+
+  /* day view */
+  .backrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
+  .daytitle{text-align:center;margin:6px 0 2px}
+  .daytitle h2{margin:0;color:var(--purple);font-size:1.55rem}
+  .daytitle .greg{color:var(--muted)}
+  .lines{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+  .line{display:flex;gap:8px;align-items:center}
+  .line .num{width:58px;flex:none;text-align:center;padding:10px 4px;font-weight:700}
+  .line .txt{flex:1}
+  .savebar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+  #saveStatus{color:var(--muted);font-size:.9rem}
+  #saveStatus.error{color:var(--danger);font-weight:600}
+
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(43,18,63,.5);display:flex;align-items:center;
+    justify-content:center;padding:16px;z-index:50}
+  .modal{background:#fff;border-radius:20px;padding:20px;max-width:440px;width:100%;box-shadow:var(--shadow)}
+  .modal h3{margin:0 0 8px;color:var(--purple)}
+  .modal p{margin:0 0 12px;color:var(--muted)}
+  .modal .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .modal .row .btn{flex:1}
+  .quick{display:flex;gap:8px;margin:10px 0}
+  .quick .btn{flex:1;padding:9px 6px}
+  .quick .btn.sel{background:var(--lime);color:#243b05}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>יומן התנדבות שפרה ופועה</h1>
+    <div class="sub">ארוחות בוקר ליולדות 💜</div>
+    <div class="accent"></div>
+  </header>
+
+  <!-- Password gate -->
+  <section id="gate" class="card">
+    <h2>כניסה ליומן</h2>
+    <p>היומן משותף ומוגן בסיסמה</p>
+    <form id="gateForm">
+      <label class="fld" for="pw">סיסמה</label>
+      <input type="password" id="pw" autocomplete="current-password" inputmode="text">
+      <button class="btn block" type="submit">כניסה</button>
+      <div class="err" id="gateErr"></div>
+    </form>
+  </section>
+
+  <!-- Month view -->
+  <section id="monthView" class="hidden">
+    <div class="monthbar">
+      <button class="navbtn" id="prevMonth" aria-label="חודש קודם">›</button>
+      <h2 id="monthTitle"></h2>
+      <button class="navbtn" id="nextMonth" aria-label="חודש הבא">‹</button>
+    </div>
+    <div class="range" id="monthRange"></div>
+    <div class="toolbar">
+      <button class="btn lime" id="todayBtn" type="button">היום</button>
+      <span id="status"></span>
+      <button class="btn ghost" id="logoutBtn" type="button">יציאה</button>
+    </div>
+    <div class="days" id="days"></div>
+  </section>
+
+  <!-- Day view -->
+  <section id="dayView" class="hidden">
+    <div class="backrow">
+      <button class="btn ghost" id="backBtn" type="button">› חזרה ליומן</button>
+      <button class="btn lime" id="copyBtn" type="button">העתק רשימה ליום אחר</button>
+    </div>
+    <div class="card">
+      <div class="daytitle">
+        <h2 id="dayHeb"></h2>
+        <div class="greg" id="dayGreg"></div>
+      </div>
+      <label class="fld" for="volunteer">מתנדבת</label>
+      <input type="text" id="volunteer" autocomplete="off">
+      <label class="fld" for="notes">הערות</label>
+      <textarea id="notes"></textarea>
+      <div class="lines" id="lines"></div>
+      <div class="savebar">
+        <span id="saveStatus"></span>
+        <button class="btn" id="saveNowBtn" type="button">שמירה</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Copy modal -->
+<div class="overlay hidden" id="copyOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>העתק רשימה ליום אחר</h3>
+    <p id="copyInfo">מועתקת רק רשימת השורות עם המספרים, בלי המתנדבת ובלי ההערות. המספרים יגדלו לפי מספר הימים.</p>
+    <div class="quick">
+      <button class="btn ghost" id="copyTomorrow" type="button">מחר</button>
+      <button class="btn ghost" id="copyWeek" type="button">בעוד שבוע</button>
+    </div>
+    <label class="fld" for="copyDate">או בחרי תאריך</label>
+    <input type="date" id="copyDate">
+    <div class="err" id="copyErr"></div>
+    <div class="row">
+      <button class="btn" id="copyGo" type="button">העתקה</button>
+      <button class="btn ghost" id="copyCancel" type="button">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<!-- Replace / append modal -->
+<div class="overlay hidden" id="choiceOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>ביום היעד כבר יש שורות</h3>
+    <p>להחליף את השורות הקיימות ברשימה המועתקת, או להוסיף את הרשימה בסופן?</p>
+    <div class="row">
+      <button class="btn" id="choiceReplace" type="button">החלפה</button>
+      <button class="btn lime" id="choiceAppend" type="button">הוספה בסוף</button>
+      <button class="btn ghost" id="choiceCancel" type="button">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var PASSWORD = "sp770";
+var API_URL = "https://script.google.com/macros/s/AKfycbztaaSUwsJ-eodj6luOUq4_OWcHojyZOF0AIpXmDbRb9obd7pperxxpl_ZblSSTKMzQ-A/exec";
+var MIN_LINES = 15;
+
+/* ---------- state ---------- */
+var password = "";
+var entries = {};          // "YYYY-MM-DD" -> {volunteer, notes, lines:[{num,text}]}
+var loadedMonths = {};     // "YYYY-MM" -> true
+var anchor = startOfDay(new Date());   // a Gregorian date inside shown Hebrew month
+var currentDate = null;    // "YYYY-MM-DD" open in day view
+var saveTimer = null;
+var saving = false, saveAgain = false;
+
+/* ---------- date helpers ---------- */
+function startOfDay(d){ var x = new Date(d); x.setHours(12,0,0,0); return x; }
+function addDays(d, n){ var x = startOfDay(d); x.setDate(x.getDate() + n); return x; }
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+function isoDate(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+function parseISO(s){ var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2], 12); }
+function dayDiff(aISO, bISO){ return Math.round((parseISO(bISO) - parseISO(aISO)) / 86400000); }
+
+var hebFmt = new Intl.DateTimeFormat("he-IL-u-ca-hebrew", {day:"numeric", month:"long", year:"numeric"});
+var hebDayFmt = new Intl.DateTimeFormat("he-IL-u-ca-hebrew", {day:"numeric", month:"long"});
+var weekdayFmt = new Intl.DateTimeFormat("he-IL", {weekday:"long"});
+var gregFmt = new Intl.DateTimeFormat("he-IL", {day:"numeric", month:"long", year:"numeric"});
+
+function hebParts(d){
+  var parts = {};
+  hebFmt.formatToParts(d).forEach(function(p){ parts[p.type] = p.value; });
+  return parts; // {day, month, year}
+}
+function hebMonthKey(d){ var p = hebParts(d); return p.year + "|" + p.month; }
+function hebrewYearLetters(yearNum){
+  var n = parseInt(yearNum, 10) % 1000;
+  var table = [[400,"ת"],[300,"ש"],[200,"ר"],[100,"ק"],[90,"צ"],[80,"פ"],[70,"ע"],
+               [60,"ס"],[50,"נ"],[40,"מ"],[30,"ל"],[20,"כ"],[10,"י"],
+               [9,"ט"],[8,"ח"],[7,"ז"],[6,"ו"],[5,"ה"],[4,"ד"],[3,"ג"],[2,"ב"],[1,"א"]];
+  var out = "";
+  if (n % 100 === 15){ out = "טו"; n -= 15; }
+  else if (n % 100 === 16){ out = "טז"; n -= 16; }
+  var head = "";
+  table.forEach(function(pair){
+    while (n >= pair[0]){ head += pair[1]; n -= pair[0]; }
+  });
+  var s = head + out;
+  if (s.length > 1) s = s.slice(0, -1) + "״" + s.slice(-1);
+  return s;
+}
+function hebFullDate(d){
+  var p = hebParts(d);
+  return hebDayFmt.format(d) + " " + hebrewYearLetters(p.year);
+}
+function hebrewMonthBounds(anyDay){
+  var key = hebMonthKey(anyDay);
+  var first = startOfDay(anyDay);
+  while (hebMonthKey(addDays(first, -1)) === key) first = addDays(first, -1);
+  var last = startOfDay(anyDay);
+  while (hebMonthKey(addDays(last, 1)) === key) last = addDays(last, 1);
+  return {first:first, last:last};
+}
+
+/* ---------- API ---------- */
+function apiGetMonth(month){ // "YYYY-MM"
+  var url = API_URL + "?password=" + encodeURIComponent(password) +
+            "&month=" + encodeURIComponent(month);
+  return fetch(url).then(function(r){ return r.json(); }).then(function(data){
+    if (!data || data.ok !== true) throw new Error((data && data.error) || "load failed");
+    var list = data.entries || {};
+    Object.keys(list).forEach(function(k){ entries[k] = normalizeEntry(list[k]); });
+    loadedMonths[month] = true;
+  });
+}
+function ensureMonthsFor(first, last){
+  var months = {};
+  months[isoDate(first).slice(0,7)] = true;
+  months[isoDate(last).slice(0,7)] = true;
+  var jobs = Object.keys(months).filter(function(m){ return !loadedMonths[m]; })
+    .map(function(m){ return apiGetMonth(m); });
+  return Promise.all(jobs);
+}
+function apiSave(dateISO, entry){
+  return fetch(API_URL, {
+    method: "POST",
+    headers: {"Content-Type": "text/plain;charset=utf-8"},
+    body: JSON.stringify({
+      password: password, action: "save", date: dateISO,
+      volunteer: entry.volunteer || "", notes: entry.notes || "",
+      lines: entry.lines || []
+    })
+  }).then(function(r){ return r.json(); }).then(function(data){
+    if (!data || data.ok !== true) throw new Error((data && data.error) || "save failed");
+    entries[dateISO] = normalizeEntry(entry);
+  });
+}
+function normalizeEntry(e){
+  e = e || {};
+  var lines = Array.isArray(e.lines) ? e.lines.map(function(l){
+    return {num: (l && l.num != null) ? String(l.num) : "",
+            text: (l && l.text != null) ? String(l.text) : ""};
+  }) : [];
+  return {volunteer: e.volunteer || "", notes: e.notes || "", lines: lines};
+}
+function filledLines(entry){
+  return (entry ? entry.lines : []).filter(function(l){ return l.text.trim() || l.num.trim(); });
+}
+function entryHasContent(entry){
+  return !!entry && (!!entry.volunteer.trim() || !!entry.notes.trim() || filledLines(entry).length > 0);
+}
+
+/* ---------- elements ---------- */
+function $(id){ return document.getElementById(id); }
+var gateEl = $("gate"), monthEl = $("monthView"), dayEl = $("dayView");
+
+/* ---------- password gate ---------- */
+$("gateForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var val = $("pw").value;
+  if (val !== PASSWORD){
+    $("gateErr").textContent = "הסיסמה שגויה, נסי שוב";
+    return;
+  }
+  password = val;
+  try { sessionStorage.setItem("diaryPassword", val); } catch(e){}
+  enterApp();
+});
+$("logoutBtn").addEventListener("click", function(){
+  password = "";
+  try { sessionStorage.removeItem("diaryPassword"); } catch(e){}
+  monthEl.classList.add("hidden"); dayEl.classList.add("hidden");
+  gateEl.classList.remove("hidden");
+  $("pw").value = "";
+});
+function enterApp(){
+  gateEl.classList.add("hidden");
+  dayEl.classList.add("hidden");
+  monthEl.classList.remove("hidden");
+  renderMonth();
+}
+
+/* ---------- month view ---------- */
+$("prevMonth").addEventListener("click", function(){
+  anchor = addDays(hebrewMonthBounds(anchor).first, -1); renderMonth();
+});
+$("nextMonth").addEventListener("click", function(){
+  anchor = addDays(hebrewMonthBounds(anchor).last, 1); renderMonth();
+});
+$("todayBtn").addEventListener("click", function(){
+  anchor = startOfDay(new Date()); renderMonth();
+});
+
+function renderMonth(){
+  var bounds = hebrewMonthBounds(anchor);
+  var p = hebParts(bounds.first);
+  $("monthTitle").textContent = p.month + " " + hebrewYearLetters(p.year);
+  $("monthRange").textContent = gregFmt.format(bounds.first) + " – " + gregFmt.format(bounds.last);
+  drawDays(bounds);
+  setStatus("טוען…", false);
+  ensureMonthsFor(bounds.first, bounds.last).then(function(){
+    setStatus("", false); drawDays(bounds);
+  }).catch(function(){
+    setStatus("לא הצלחנו לטעון את היומן. בדקי את החיבור ולחצי על חודש אחר וחזרה, או רענני את הדף.", true);
+  });
+}
+function setStatus(msg, isError){
+  var s = $("status"); s.textContent = msg; s.className = isError ? "error" : "";
+}
+function drawDays(bounds){
+  var box = $("days"); box.innerHTML = "";
+  var todayISO = isoDate(new Date());
+  for (var d = bounds.first; d <= bounds.last; d = addDays(d, 1)){
+    (function(day){
+      var iso = isoDate(day);
+      var entry = entries[iso];
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "day" + (iso === todayISO ? " today" : "");
+
+      var dot = document.createElement("span");
+      dot.className = "dot" + (entryHasContent(entry) ? " filled" : "");
+      btn.appendChild(dot);
+
+      var heb = document.createElement("span");
+      heb.className = "heb";
+      heb.textContent = hebDayFmt.format(day);
+      btn.appendChild(heb);
+
+      var meta = document.createElement("span"); meta.className = "meta";
+      var greg = document.createElement("div"); greg.className = "greg";
+      greg.textContent = weekdayFmt.format(day) + " · " + gregFmt.format(day) +
+        (iso === todayISO ? " · היום" : "");
+      meta.appendChild(greg);
+
+      var prev = document.createElement("div");
+      var lines = filledLines(entry);
+      if (entry && (entry.volunteer.trim() || lines.length)){
+        prev.className = "preview";
+        var bits = [];
+        if (entry.volunteer.trim()) bits.push("מתנדבת: " + entry.volunteer.trim());
+        if (lines.length) bits.push(lines.length + " שורות");
+        if (lines.length && lines[0].text.trim()) bits.push(lines[0].text.trim());
+        prev.textContent = bits.join(" · ");
+      } else {
+        prev.className = "preview empty";
+        prev.textContent = "לחצי כדי לכתוב";
+      }
+      meta.appendChild(prev);
+      btn.appendChild(meta);
+
+      btn.addEventListener("click", function(){ openDay(iso); });
+      box.appendChild(btn);
+    })(d);
+  }
+}
+
+/* ---------- day view ---------- */
+$("backBtn").addEventListener("click", function(){
+  flushSave();
+  dayEl.classList.add("hidden");
+  monthEl.classList.remove("hidden");
+  anchor = parseISO(currentDate);
+  renderMonth();
+});
+$("volunteer").addEventListener("input", queueSave);
+$("notes").addEventListener("input", queueSave);
+$("saveNowBtn").addEventListener("click", function(){ flushSave(); });
+
+function openDay(iso){
+  currentDate = iso;
+  var day = parseISO(iso);
+  monthEl.classList.add("hidden");
+  dayEl.classList.remove("hidden");
+  $("dayHeb").textContent = hebFullDate(day);
+  $("dayGreg").textContent = weekdayFmt.format(day) + " · " + gregFmt.format(day);
+  var entry = normalizeEntry(entries[iso]);
+  $("volunteer").value = entry.volunteer;
+  $("notes").value = entry.notes;
+  drawLines(entry.lines);
+  setSaveStatus("", false);
+  window.scrollTo(0, 0);
+}
+function drawLines(lines){
+  var box = $("lines"); box.innerHTML = "";
+  var count = Math.max(MIN_LINES, lines.length + 3);
+  for (var i = 0; i < count; i++){
+    box.appendChild(lineRow(lines[i] || {num:"", text:""}));
+  }
+}
+function lineRow(line){
+  var row = document.createElement("div"); row.className = "line";
+  var num = document.createElement("input");
+  num.type = "text"; num.className = "num"; num.value = line.num || "";
+  num.setAttribute("aria-label", "מספר");
+  var txt = document.createElement("input");
+  txt.type = "text"; txt.className = "txt"; txt.value = line.text || "";
+  txt.setAttribute("aria-label", "שורה");
+  num.addEventListener("input", onLineInput);
+  txt.addEventListener("input", onLineInput);
+  row.appendChild(num); row.appendChild(txt);
+  return row;
+}
+function onLineInput(){
+  // keep a few blank lines at the end; add more when they fill up
+  var rows = $("lines").children;
+  var trailingBlank = 0;
+  for (var i = rows.length - 1; i >= 0; i--){
+    var n = rows[i].querySelector(".num").value.trim();
+    var t = rows[i].querySelector(".txt").value.trim();
+    if (!n && !t) trailingBlank++; else break;
+  }
+  while (trailingBlank < 3){
+    $("lines").appendChild(lineRow({num:"", text:""}));
+    trailingBlank++;
+  }
+  queueSave();
+}
+function collectDay(){
+  var lines = [];
+  var rows = $("lines").children;
+  for (var i = 0; i < rows.length; i++){
+    lines.push({
+      num: rows[i].querySelector(".num").value.trim(),
+      text: rows[i].querySelector(".txt").value
+    });
+  }
+  while (lines.length && !lines[lines.length-1].num && !lines[lines.length-1].text.trim()) lines.pop();
+  return {volunteer: $("volunteer").value, notes: $("notes").value, lines: lines};
+}
+function setSaveStatus(msg, isError){
+  var s = $("saveStatus"); s.textContent = msg; s.className = isError ? "error" : "";
+}
+function queueSave(){
+  setSaveStatus("שומר…", false);
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flushSave, 800);
+}
+function flushSave(){
+  clearTimeout(saveTimer);
+  if (!currentDate) return;
+  if (saving){ saveAgain = true; return; }
+  saving = true;
+  var iso = currentDate, entry = collectDay();
+  apiSave(iso, entry).then(function(){
+    saving = false;
+    setSaveStatus("נשמר ✓", false);
+    if (saveAgain){ saveAgain = false; flushSave(); }
+  }).catch(function(){
+    saving = false;
+    setSaveStatus("השמירה נכשלה — בדקי חיבור ולחצי שמירה שוב", true);
+  });
+}
+
+/* ---------- copy list ---------- */
+var copyTargetISO = "";
+$("copyBtn").addEventListener("click", function(){
+  flushSave();
+  $("copyErr").textContent = "";
+  setCopyTarget(isoDate(addDays(parseISO(currentDate), 1)));
+  $("copyOverlay").classList.remove("hidden");
+});
+$("copyCancel").addEventListener("click", function(){ $("copyOverlay").classList.add("hidden"); });
+$("copyTomorrow").addEventListener("click", function(){
+  setCopyTarget(isoDate(addDays(parseISO(currentDate), 1)));
+});
+$("copyWeek").addEventListener("click", function(){
+  setCopyTarget(isoDate(addDays(parseISO(currentDate), 7)));
+});
+$("copyDate").addEventListener("change", function(){
+  if (this.value) setCopyTarget(this.value);
+});
+function setCopyTarget(iso){
+  copyTargetISO = iso;
+  $("copyDate").value = iso;
+  $("copyTomorrow").className = "btn ghost" +
+    (iso === isoDate(addDays(parseISO(currentDate), 1)) ? " sel" : "");
+  $("copyWeek").className = "btn ghost" +
+    (iso === isoDate(addDays(parseISO(currentDate), 7)) ? " sel" : "");
+  var diff = dayDiff(currentDate, iso);
+  $("copyInfo").textContent =
+    "מועתקת רק רשימת השורות עם המספרים ל" + hebDayFmt.format(parseISO(iso)) +
+    ", בלי המתנדבת ובלי ההערות." +
+    (diff !== 0 ? " כל מספר יגדל ב־" + diff + "." : "");
+}
+$("copyGo").addEventListener("click", function(){
+  if (!copyTargetISO){ $("copyErr").textContent = "בחרי תאריך יעד"; return; }
+  if (copyTargetISO === currentDate){ $("copyErr").textContent = "זה אותו יום, בחרי יום אחר"; return; }
+  var source = filledLines(collectDay());
+  if (!source.length){ $("copyErr").textContent = "אין שורות להעתקה ביום הזה"; return; }
+  $("copyErr").textContent = "מעתיק…";
+  var targetDay = parseISO(copyTargetISO);
+  ensureMonthsFor(targetDay, targetDay).then(function(){
+    var target = normalizeEntry(entries[copyTargetISO]);
+    if (filledLines(target).length){
+      $("copyOverlay").classList.add("hidden");
+      askReplaceOrAppend(function(mode){
+        if (mode) doCopy(source, target, mode);
+      });
+    } else {
+      doCopy(source, target, "replace");
+    }
+  }).catch(function(){
+    $("copyErr").textContent = "לא הצלחנו לטעון את יום היעד, נסי שוב";
+  });
+});
+function askReplaceOrAppend(cb){
+  $("choiceOverlay").classList.remove("hidden");
+  function done(mode){
+    $("choiceOverlay").classList.add("hidden");
+    $("choiceReplace").onclick = $("choiceAppend").onclick = $("choiceCancel").onclick = null;
+    cb(mode);
+  }
+  $("choiceReplace").onclick = function(){ done("replace"); };
+  $("choiceAppend").onclick = function(){ done("append"); };
+  $("choiceCancel").onclick = function(){ done(null); };
+}
+function doCopy(source, target, mode){
+  var diff = dayDiff(currentDate, copyTargetISO);
+  var copied = source.map(function(l){
+    var num = l.num.trim();
+    if (num !== "" && !isNaN(Number(num))) num = String(Number(num) + diff);
+    return {num: num, text: l.text};
+  });
+  var newEntry = {
+    volunteer: target.volunteer,
+    notes: target.notes,
+    lines: mode === "append" ? filledLines(target).concat(copied) : copied
+  };
+  apiSave(copyTargetISO, newEntry).then(function(){
+    $("copyOverlay").classList.add("hidden");
+    $("copyErr").textContent = "";
+    openDay(copyTargetISO);
+    setSaveStatus("הרשימה הועתקה ✓", false);
+  }).catch(function(){
+    $("copyErr").textContent = "ההעתקה נכשלה — בדקי חיבור ונסי שוב";
+    $("copyOverlay").classList.remove("hidden");
+  });
+}
+
+/* ---------- boot ---------- */
+(function boot(){
+  var saved = "";
+  try { saved = sessionStorage.getItem("diaryPassword") || ""; } catch(e){}
+  if (saved && saved === PASSWORD){
+    password = saved;
+    enterApp();
+  } else {
+    gateEl.classList.remove("hidden");
+  }
+})();
+</script>
+</body>
+</html>
