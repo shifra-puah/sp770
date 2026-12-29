@@ -148,6 +148,7 @@
       <label class="fld" for="notes">הערות</label>
       <textarea id="notes"></textarea>
       <div class="lines" id="lines"></div>
+      <div id="dayTotal" style="text-align:center;font-weight:700;color:var(--purple);padding:10px 0 2px;font-size:18px"></div>
       <div class="savebar">
         <span id="saveStatus"></span>
         <button class="btn" id="saveNowBtn" type="button">שמירה</button>
@@ -442,6 +443,7 @@ function openDay(iso){
   $("volunteer").value = entry.volunteer;
   $("notes").value = entry.notes;
   drawLines(entry.lines);
+  updateTotal();
   setSaveStatus("", false);
   window.scrollTo(0, 0);
 }
@@ -465,7 +467,15 @@ function lineRow(line){
   row.appendChild(num); row.appendChild(txt);
   return row;
 }
+function updateTotal(){
+  var rows = $("lines").children, total = 0;
+  for (var i = 0; i < rows.length; i++){
+    if (rows[i].querySelector(".txt").value.trim()) total++;
+  }
+  $("dayTotal").textContent = "סך הכול יולדות: " + total;
+}
 function onLineInput(){
+  updateTotal();
   // keep a few blank lines at the end; add more when they fill up
   var rows = $("lines").children;
   var trailingBlank = 0;
