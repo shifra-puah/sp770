@@ -210,7 +210,15 @@ function addDays(d, n){ var x = startOfDay(d); x.setDate(x.getDate() + n); retur
 function pad(n){ return (n < 10 ? "0" : "") + n; }
 function isoDate(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
 function parseISO(s){ var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2], 12); }
-function dayDiff(aISO, bISO){ return Math.round((parseISO(bISO) - parseISO(aISO)) / 86400000); }
+function dayDiff(aISO, bISO){
+  var a = parseISO(aISO), b = parseISO(bISO);
+  var sign = b >= a ? 1 : -1, diff = 0, d = new Date(a);
+  while ((sign > 0 && d < b) || (sign < 0 && d > b)){
+    d = addDays(d, sign);
+    if (d.getDay() !== 6) diff += sign; // Saturdays don't count (no meals)
+  }
+  return diff;
+}
 
 var hebFmt = new Intl.DateTimeFormat("he-IL-u-ca-hebrew", {day:"numeric", month:"long", year:"numeric"});
 var hebDayFmt = new Intl.DateTimeFormat("he-IL-u-ca-hebrew", {day:"numeric", month:"long"});
@@ -376,6 +384,7 @@ function drawDays(bounds){
   var box = $("days"); box.innerHTML = "";
   var todayISO = isoDate(new Date());
   for (var d = bounds.first; d <= bounds.last; d = addDays(d, 1)){
+    if (d.getDay() === 6) continue; // no Saturdays in diary
     (function(day){
       var iso = isoDate(day);
       var entry = entries[iso];
