@@ -2,6 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>יומן התנדבות שפרה ופועה</title>
 <style>
@@ -326,12 +327,12 @@ $("gateForm").addEventListener("submit", function(ev){
     return;
   }
   password = val;
-  try { sessionStorage.setItem("diaryPassword", val); } catch(e){}
+  try { localStorage.setItem("diaryPassword", val); } catch(e){}
   enterApp();
 });
 $("logoutBtn").addEventListener("click", function(){
   password = "";
-  try { sessionStorage.removeItem("diaryPassword"); } catch(e){}
+  try { localStorage.removeItem("diaryPassword"); } catch(e){}
   monthEl.classList.add("hidden"); dayEl.classList.add("hidden");
   gateEl.classList.remove("hidden");
   $("pw").value = "";
@@ -604,7 +605,7 @@ function doCopy(source, target, mode){
 /* ---------- boot ---------- */
 (function boot(){
   var saved = "";
-  try { saved = sessionStorage.getItem("diaryPassword") || ""; } catch(e){}
+  try { saved = localStorage.getItem("diaryPassword") || ""; } catch(e){}
   if (saved && saved === PASSWORD){
     password = saved;
     enterApp();
